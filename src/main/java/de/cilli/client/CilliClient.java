@@ -7,8 +7,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import java.nio.file.*;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.activeScreen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.activeScreen.v1.Screens;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -48,6 +48,7 @@ public final class CilliClient implements ClientModInitializer {
     static final int LOGO_WIDTH = 30;
     private static final String[] LOGO = {"..............................","..ooooooooooooo..oooo..ooooo..",".ooxxxxoxxxoxxo..oxxo..oxxxo..",".oxxsssosxsoxxo..oxxo..osxso..",".oxxoooooxooxxo..oxxo..ooxoo..",".oxxo...oxooxxo..oxxo...oxo...",".oxxo...oxooxxo..oxxo...oxo...",".oxxoooooxooxxooooxxoooooxoo..",".osxxxxoxxxoxxxxxoxxxxxoxxxo..",".oossssosssosssssosssssossso..","..oooooooooooooooooooooooooo..",".............................."};
     private boolean shift, leftDown, rightDown;
+    private Screen activeScreen;
     private final java.util.ArrayDeque<Long> leftClicks=new java.util.ArrayDeque<>(), rightClicks=new java.util.ArrayDeque<>();
     private static int lc,rc;
     private Integer oldFov;
@@ -77,23 +78,25 @@ public final class CilliClient implements ClientModInitializer {
         } catch (java.io.IOException e) { LoggerFactory.getLogger("CILLI").warn("CILLI setup failed", e); }
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(org.lwjgl.glfw.GLFW.glfwGetCurrentContext(), org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-            if (down && !shift && client.player != null && client.screen == null) client.setScreenAndShow(new CilliSettings(null));
+            if (down && !shift && client.player != null && activeScreen == null) client.setScreenAndShow(new CilliSettings(null));
             shift = down;
             long window=org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
             if(window==0)return;
             boolean l=org.lwjgl.glfw.GLFW.glfwGetMouseButton(window,0)==1,r=org.lwjgl.glfw.GLFW.glfwGetMouseButton(window,1)==1;
             long now=System.nanoTime();
-            if(client.player!=null&&client.screen==null){if(l&&!leftDown)leftClicks.add(now);if(r&&!rightDown)rightClicks.add(now);}
+            if(client.player!=null&&activeScreen==null){if(l&&!leftDown)leftClicks.add(now);if(r&&!rightDown)rightClicks.add(now);}
             leftDown=l;rightDown=r;
             while(!leftClicks.isEmpty()&&now-leftClicks.peek()>1000000000L)leftClicks.remove();
             while(!rightClicks.isEmpty()&&now-rightClicks.peek()>1000000000L)rightClicks.remove();
             lc=leftClicks.size();rc=rightClicks.size();
-            boolean zoom=enabled("zoom")&&client.player!=null&&client.screen==null&&org.lwjgl.glfw.GLFW.glfwGetKey(window,67)==1;
+            boolean zoom=enabled("zoom")&&client.player!=null&&activeScreen==null&&org.lwjgl.glfw.GLFW.glfwGetKey(window,67)==1;
             if(zoom&&oldFov==null){oldFov=client.options.fov().get();client.options.fov().set(30);}
             if(!zoom&&oldFov!=null){client.options.fov().set(oldFov);oldFov=null;}
 
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            activeScreen = screen;
+            ScreenEvents.remove(screen).register(removed -> { if (activeScreen == removed) activeScreen = null; });
             if (!(screen instanceof TitleScreen) && !(screen instanceof PauseScreen)) return;
             Screens.getWidgets(screen).add(Button.builder(Component.literal("CILLI"), b ->
                 client.setScreenAndShow(new CilliSettings(screen)))
