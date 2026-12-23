@@ -38,15 +38,15 @@ public final class CilliClient implements ClientModInitializer {
             if (mc.player == null) return;
             int y = 8;
             graphics.fill(6, y, 142, y + 15, 0xD91B1B1B);
-            graphics.Text(mc.font, "CILLI", 10, y + 4, ORANGE, true);
+            graphics.text(mc.font, "CILLI", 10, y + 4, ORANGE, true);
             y += 17;
             if (Boolean.parseBoolean(config.getProperty("fps"))) {
-                graphics.Text(mc.font, "FPS: " + mc.getFps(), 10, y, WHITE, true);
+                graphics.text(mc.font, "FPS: " + mc.getFps(), 10, y, WHITE, true);
                 y += 12;
             }
             if (Boolean.parseBoolean(config.getProperty("coordinates"))) {
                 var p = mc.player.blockPosition();
-                graphics.Text(mc.font, "XYZ: " + p.getX() + " / " + p.getY() + " / " + p.getZ(), 10, y, WHITE, true);
+                graphics.text(mc.font, "XYZ: " + p.getX() + " / " + p.getY() + " / " + p.getZ(), 10, y, WHITE, true);
             }
         });
     }
