@@ -1,59 +1,65 @@
 package de.cilli.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 final class CilliSettings extends Screen {
     private final Screen parent;
-    private boolean editor=false, held=false;
-    private String selected=null;
-    private int dx,dy;
+    private boolean editor;
+    private String selected;
     private int filter;
+    private final String[] filters={"ALL","HUD","PVP","SURVIVAL"};
+    private final String[] keys={"brand","fps","coordinates","armor","ping","effects","keystrokes","cps","zoom"};
+    private final String[] names={"CILLI","FPS","Coordinates","Armor HUD","Ping","Effects","Keystrokes","CPS","Zoom (C)"};
     CilliSettings(Screen parent){super(Component.literal("CILLI"));this.parent=parent;}
-    private boolean hit(int mx,int my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
-    private void text(GuiGraphicsExtractor g,String s,int x,int y,int c){g.text(Minecraft.getInstance().font,s,x,y,c,false);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-        CilliInput.refresh();
-        boolean down=CilliInput.mouse(1);
-        boolean click=down&&!held; held=down;
-        int orange=0xFFFF922B, white=0xFFF5F5F5;
+    private void button(String label,int x,int y,int w,int h,Button.OnPress action){addRenderableWidget(Button.builder(Component.literal(label),action).bounds(x,y,w,h).build());}
+    private void rebuild(){clearWidgets();init();}
+    @Override protected void init(){
+        int left=12, cw=Math.max(70,(width-36)/2);
         if(editor){
-            g.fill(0,0,width,height,0x55201A15);
-            if(click){selected=null; for(String k:CilliClient.KEYS){if(!CilliClient.enabled(k))continue; int x=CilliClient.pos(k+".x",6),y=CilliClient.pos(k+".y",CilliClient.defaultY(k)); if(hit(mx,my,x,y,CilliClient.boxW(k),CilliClient.boxH(k))){selected=k;dx=mx-x;dy=my-y;}}}
-            if(down&&selected!=null){CilliClient.move(selected,Math.max(0,Math.min(width-CilliClient.boxW(selected),mx-dx)),Math.max(0,Math.min(height-CilliClient.boxH(selected),my-dy)));}
-            if(!down)selected=null;
-            for(String k:CilliClient.KEYS)if(CilliClient.enabled(k))CilliClient.draw(g,k,CilliClient.pos(k+".x",6),CilliClient.pos(k+".y",CilliClient.defaultY(k)),true);
-            g.fill(width/2-75,height-22,width/2+75,height,0xFF27221E);text(g,"Done | Drag HUD elements",width/2-70,height-15,white);
-            if(click&&hit(mx,my,width/2-75,height-22,150,22)){editor=false;selected=null;} return;
+            button("Done",width-76,height-24,70,20,b->{selected=null;editor=false;rebuild();});
+            int y=6;
+            for(int i=0;i<CilliClient.KEYS.length;i++){
+                String k=CilliClient.KEYS[i]; if(!CilliClient.enabled(k))continue;
+                button(CilliClient.TITLES[i],width-100,y,94,18,b->{selected=k;rebuild();}); y+=19;
+            }
+            if(selected!=null)button("Place / save",6,height-24,90,20,b->{selected=null;CilliClient.save();rebuild();});
+            return;
         }
-        g.fill(0,0,width,height,0xF0161412); int left=12, top=58; int cw=Math.max(70,(width-36)/2), ch=24;
-        CilliClient.logo(g,12,8,2);text(g,"by Yunus",12,33,white);text(g,"MODULES / ALPHA 0.4.1",90,12,orange);
-        String[] filters={"ALL","HUD","PVP","SURVIVAL"};
-        text(g,"Filter: "+filters[filter],12,45,white);
-        if(click&&hit(mx,my,8,40,100,16))filter=(filter+1)%filters.length;
-        String[] keys={"brand","fps","coordinates","armor","ping","effects","keystrokes","cps","zoom"};
-        String[] names={"CILLI","FPS","Coordinates","Armor HUD","Ping","Effects","Keystrokes","CPS","Zoom (C)"};
+        button("Filter: "+filters[filter],12,40,110,18,b->{filter=(filter+1)%filters.length;rebuild();});
+        button("HUD: "+(CilliClient.enabled("hud")?"ON":"OFF"),width-90,40,78,18,b->{CilliClient.toggle("hud");rebuild();});
         int j=0;
         for(int i=0;i<keys.length;i++){
             String k=keys[i];
             if(filter==1&&i==8||filter==2&&!(i==3||i==4||i>=6)||filter==3&&!(i==2||i==3||i==5||i==8))continue;
-            int x=left+(j%2)*(cw+8),y=top+(j/2)*(ch+3);j++;
-            boolean on=CilliClient.enabled(k);
-            g.fill(x,y,x+cw,y+ch,hit(mx,my,x,y,cw,ch)?0xFF39312B:0xFF25211E);
-            text(g,names[i],x+5,y+4,white);
-            g.fill(x+5,y+14,x+25,y+21,on?orange:0xFF555555);
-            if(i!=8){g.fill(x+cw-24,y+13,x+cw-15,y+22,CilliClient.tint(k));text(g,"O",x+cw-11,y+13,white);}
-            if(click&&hit(mx,my,x,y,cw,ch)){
-                if(i!=8&&mx>=x+cw-24&&my>=y+12){
-                    if(mx<x+cw-13)CilliClient.set(k+".color",CilliClient.pos(k+".color",0)+1);
-                    else CilliClient.set(k+".opacity",CilliClient.pos(k+".opacity",217)>100?70:217);
-                }else CilliClient.toggle(k);
-            }
+            int x=left+(j%2)*(cw+8),y=62+(j/2)*24;j++;
+            int extra=i==8?0:42;
+            button(names[i]+(CilliClient.enabled(k)?" +":" -"),x,y,cw-extra,20,b->{CilliClient.toggle(k);rebuild();});
+            if(extra>0){button("C",x+cw-40,y,19,20,b->{CilliClient.set(k+".color",CilliClient.pos(k+".color",0)+1);});button("O",x+cw-20,y,20,20,b->{CilliClient.set(k+".opacity",CilliClient.pos(k+".opacity",217)>100?70:217);});}
         }
-        int y=top+((j+1)/2)*(ch+3);
-        g.fill(left,y,left+cw,y+20,orange);text(g,"HUD EDITOR",left+5,y+5,0xFF171411);
-        g.fill(left+cw+8,y,left+2*cw+8,y+20,0xFF39312B);text(g,"BACK",left+cw+14,y+5,white);
-        if(click&&hit(mx,my,left,y,cw,20))editor=true;else if(click&&hit(mx,my,left+cw+8,y,cw,20))onClose();
+        int y=62+((j+1)/2)*24;
+        button("HUD EDITOR",left,y,cw,20,b->{editor=true;rebuild();});
+        button("BACK",left+cw+8,y,cw,20,b->onClose());
     }
-    @Override public void onClose(){if(editor){editor=false;return;}Minecraft.getInstance().setScreenAndShow(parent);}
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+        int orange=0xFFFF922B, white=0xFFF5F5F5;
+        if(editor){
+            g.fill(0,0,width,height,0x55201A15);
+            for(String k:CilliClient.KEYS)if(CilliClient.enabled(k))CilliClient.draw(g,k,CilliClient.pos(k+".x",6),CilliClient.pos(k+".y",CilliClient.defaultY(k)),true);
+            g.text(Minecraft.getInstance().font,selected==null?"Select HUD on right":"Use arrow keys to move HUD",6,height-38,white,true);
+        }else{
+            g.fill(0,0,width,height,0xFF161412);g.fill(0,0,width,3,orange);
+            CilliClient.logo(g,12,8,2);g.text(Minecraft.getInstance().font,"by Yunus",12,33,white,false);
+            g.text(Minecraft.getInstance().font,"MODULES / ALPHA 0.4.2",90,12,orange,false);
+        }
+        super.extractRenderState(g,mx,my,delta);
+    }
+    void updateEditor(){
+        if(!editor||selected==null)return;
+        int x=CilliClient.pos(selected+".x",6),y=CilliClient.pos(selected+".y",CilliClient.defaultY(selected));
+        int dx=(CilliInput.key(79)?2:0)-(CilliInput.key(80)?2:0),dy=(CilliInput.key(81)?2:0)-(CilliInput.key(82)?2:0);
+        if(dx!=0||dy!=0)CilliClient.move(selected,Math.max(0,Math.min(width-CilliClient.boxW(selected),x+dx)),Math.max(0,Math.min(height-CilliClient.boxH(selected),y+dy)));
+    }
+    @Override public void onClose(){if(editor){selected=null;editor=false;rebuild();return;}Minecraft.getInstance().setScreenAndShow(parent);}
 }

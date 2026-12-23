@@ -78,6 +78,7 @@ public final class CilliClient implements ClientModInitializer {
         } catch (java.io.IOException e) { LoggerFactory.getLogger("CILLI").warn("CILLI setup failed", e); }
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CilliInput.refresh();
+            if(activeScreen instanceof CilliSettings settings) settings.updateEditor();
             boolean down = CilliInput.key(229);
             if (down && !shift && client.player != null && activeScreen == null) client.setScreenAndShow(new CilliSettings(null));
             shift = down;
@@ -106,6 +107,15 @@ public final class CilliClient implements ClientModInitializer {
                     int lx = (width - LOGO_WIDTH * scale) / 2;
                     g.fill(lx - 5, 3, lx + LOGO_WIDTH * scale + 5, 8 + 12 * scale, 0xF01B1511);
                     logo(g, lx, 5, scale);
+                    g.text(client.font,"by Yunus",lx,10+12*scale,WHITE,true);
+                    int side=Math.max(0,(width-230)/2);
+                    if(side>8){
+                        g.fill(0,0,side-4,height,0xDD161412);
+                        g.fill(width-side+4,0,width,height,0xDD161412);
+                        g.fill(side-5,0,side-3,height,ORANGE);
+                        g.fill(width-side+3,0,width-side+5,height,ORANGE);
+                    }
+                    g.fill(0,0,width,2,ORANGE);
                 });
             }
         });

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cilli",
-  "version": "0.4.1-alpha",
+  "version": "0.4.2-alpha",
   "name": "CILLI Client",
   "description": "Orange client HUD and resource pack",
   "environment": "client",
