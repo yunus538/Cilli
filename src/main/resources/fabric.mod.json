@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"cilli","version":"0.2.0-alpha","name":"CILLI Client","description":"Orange client HUD and resource pack","environment":"client","entrypoints":{"client":["de.cilli.client.CilliClient"]},"icon":"assets/cilli/textures/gui/logo.png","depends":{"fabricloader":">=0.19.5","minecraft":"26.3","java":">=25","fabric-api":"*"}}
