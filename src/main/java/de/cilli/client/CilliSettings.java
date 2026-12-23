@@ -14,7 +14,8 @@ final class CilliSettings extends Screen {
     private boolean hit(int mx,int my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
     private void text(GuiGraphicsExtractor g,String s,int x,int y,int c){g.text(Minecraft.getInstance().font,s,x,y,c,false);}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-        boolean down=GLFW.glfwGetMouseButton(GLFW.glfwGetCurrentContext(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
+        long window=GLFW.glfwGetCurrentContext();
+        boolean down=window!=0 && GLFW.glfwGetMouseButton(window,GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
         boolean click=down&&!held; held=down;
         int orange=0xFFFF922B, white=0xFFF5F5F5;
         if(editor){
