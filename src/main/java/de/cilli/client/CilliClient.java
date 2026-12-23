@@ -66,7 +66,7 @@ public final class CilliClient implements ClientModInitializer {
         } catch (java.io.IOException e) { LoggerFactory.getLogger("CILLI").warn("CILLI setup failed", e); }
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof TitleScreen) && !(screen instanceof PauseScreen)) return;
-            Screens.getButtons(screen).add(Button.builder(Component.literal("CILLI"), b ->
+            Screens.getWidgets(screen).add(Button.builder(Component.literal("CILLI"), b ->
                 client.setScreenAndShow(new CilliSettings(screen)))
                 .bounds(6, height - 26, 76, 20).build());
             if (screen instanceof TitleScreen) {
@@ -103,7 +103,6 @@ public final class CilliClient implements ClientModInitializer {
                     graphics.fill(ax, y+3, ax+18, y+23, 0xFF302820);
                     if (!stack.isEmpty()) {
                         graphics.item(stack, ax+1, y+4);
-                        graphics.itemBar(stack, ax+1, y+4);
                     }
                     ax += 20;
                 }
