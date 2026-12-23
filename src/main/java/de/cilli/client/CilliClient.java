@@ -35,18 +35,18 @@ public final class CilliClient implements ClientModInitializer {
         if (!Boolean.parseBoolean(config.getProperty("hud"))) return;
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("cilli", "hud"), (graphics, delta) -> {
             var mc = Minecraft.getInstance();
-            if (mc.player == null || mc.options.hideGui) return;
+            if (mc.player == null) return;
             int y = 8;
             graphics.fill(6, y, 142, y + 15, 0xD91B1B1B);
-            graphics.drawString(mc.font, "CILLI", 10, y + 4, ORANGE, true);
+            graphics.drawText(mc.font, "CILLI", 10, y + 4, ORANGE, true);
             y += 17;
             if (Boolean.parseBoolean(config.getProperty("fps"))) {
-                graphics.drawString(mc.font, "FPS: " + mc.getFps(), 10, y, WHITE, true);
+                graphics.drawText(mc.font, "FPS: " + mc.getFps(), 10, y, WHITE, true);
                 y += 12;
             }
             if (Boolean.parseBoolean(config.getProperty("coordinates"))) {
                 var p = mc.player.blockPosition();
-                graphics.drawString(mc.font, "XYZ: " + p.getX() + " / " + p.getY() + " / " + p.getZ(), 10, y, WHITE, true);
+                graphics.drawText(mc.font, "XYZ: " + p.getX() + " / " + p.getY() + " / " + p.getZ(), 10, y, WHITE, true);
             }
         });
     }
