@@ -104,10 +104,9 @@ public final class CilliClient implements ClientModInitializer {
             if (screen instanceof TitleScreen) {
                 ScreenEvents.afterExtract(screen).register((s, g, mx, my, tick) -> {
                     int scale = Math.max(1, Math.min(3, width / 100));
-                    int lx = (width - LOGO_WIDTH * scale) / 2;
-                    g.fill(lx - 5, 3, lx + LOGO_WIDTH * scale + 5, 8 + 12 * scale, 0xF01B1511);
-                    logo(g, lx, 5, scale);
-                    g.text(client.font,"by Yunus",lx,10+12*scale,WHITE,true);
+                    scale=1;
+                    int lx = width - LOGO_WIDTH * scale - 12;
+                    
                     int side=Math.max(0,(width-230)/2);
                     if(side>8){
                         g.fill(0,0,side-4,height,0xDD161412);
@@ -116,6 +115,9 @@ public final class CilliClient implements ClientModInitializer {
                         g.fill(width-side+3,0,width-side+5,height,ORANGE);
                     }
                     g.fill(0,0,width,2,ORANGE);
+                    g.fill(lx-12,height-37,width-3,height-3,0xF01B1511);
+                    logo(g,lx,height-34,scale);
+                    g.text(client.font,"by Yunus",lx-8,height-19,WHITE,true);
                 });
             }
         });

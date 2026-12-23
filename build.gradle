@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' }
-version = '0.4.2-alpha'
+version = '0.4.3-alpha'
 group = 'de.cilli'
 base { archivesName = 'cilli-client' }
 repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' } }
