@@ -29,7 +29,7 @@ final class CilliInput {
                 Object result=mouse.invoke(null,x,y);
                 if(result instanceof Number n){buttons=n.intValue();mouseReady=true;}
             } catch(Exception e){mouseReady=false;}
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+        } catch (RuntimeException | LinkageError e) {
             keys=null;buttons=0;
             if(!warned){warned=true;LoggerFactory.getLogger("CILLI").warn("SDL input unavailable",e);}
         }
