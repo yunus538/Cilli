@@ -77,19 +77,18 @@ public final class CilliClient implements ClientModInitializer {
             }
         } catch (java.io.IOException e) { LoggerFactory.getLogger("CILLI").warn("CILLI setup failed", e); }
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            long window=org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
-            if(window==0)return;
-            boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+            CilliInput.refresh();
+            boolean down = CilliInput.key(229);
             if (down && !shift && client.player != null && activeScreen == null) client.setScreenAndShow(new CilliSettings(null));
             shift = down;
-            boolean l=org.lwjgl.glfw.GLFW.glfwGetMouseButton(window,0)==1,r=org.lwjgl.glfw.GLFW.glfwGetMouseButton(window,1)==1;
+            boolean l=CilliInput.mouse(1),r=CilliInput.mouse(4);
             long now=System.nanoTime();
             if(client.player!=null&&activeScreen==null){if(l&&!leftDown)leftClicks.add(now);if(r&&!rightDown)rightClicks.add(now);}
             leftDown=l;rightDown=r;
             while(!leftClicks.isEmpty()&&now-leftClicks.peek()>1000000000L)leftClicks.remove();
             while(!rightClicks.isEmpty()&&now-rightClicks.peek()>1000000000L)rightClicks.remove();
             lc=leftClicks.size();rc=rightClicks.size();
-            boolean zoom=enabled("zoom")&&client.player!=null&&activeScreen==null&&org.lwjgl.glfw.GLFW.glfwGetKey(window,67)==1;
+            boolean zoom=enabled("zoom")&&client.player!=null&&activeScreen==null&&CilliInput.key(6);
             if(zoom&&oldFov==null){oldFov=client.options.fov().get();client.options.fov().set(30);}
             if(!zoom&&oldFov!=null){client.options.fov().set(oldFov);oldFov=null;}
 
@@ -129,7 +128,7 @@ public final class CilliClient implements ClientModInitializer {
             g.fill(ax,y+3,ax+22,y+31,0xFF302820);
             if(mc.player!=null) { var stack=mc.player.getItemBySlot(slot); if(!stack.isEmpty()) { g.item(stack,ax+3,y+4); if(stack.getMaxDamage()>0) { int pct=Math.max(0,Math.min(100,100*(stack.getMaxDamage()-stack.getDamageValue())/stack.getMaxDamage())); int color=pct>60?0xFF55DD66:pct>25?0xFFFFCC33:0xFFFF4444; g.fill(ax+2,y+22,ax+20,y+24,0xFF111111); g.fill(ax+2,y+22,ax+2+18*pct/100,y+24,color); g.text(mc.font,pct+"%",ax+1,y+25,color,false); } } } ax+=24; } return; }
         String label=switch(k) { case "cps" -> "CPS: "+lc+" / "+rc; case "fps" -> "FPS: "+mc.getFps(); case "coordinates" -> mc.player==null?"XYZ: --": "XYZ: "+mc.player.blockPosition().getX()+" / "+mc.player.blockPosition().getY()+" / "+mc.player.blockPosition().getZ(); case "ping" -> "Ping: "+(mc.player!=null && mc.getConnection()!=null && mc.getConnection().getPlayerInfo(mc.player.getUUID())!=null ? mc.getConnection().getPlayerInfo(mc.player.getUUID()).getLatency()+" ms":"--"); case "effects" -> "Effects: "+(mc.player==null?0:mc.player.getActiveEffects().size()); default -> ""; };
-        if(k.equals("keystrokes")) { int[] codes={87,65,83,68}; String[] names={"W","A","S","D"}; for(int i=0;i<4;i++){ int bx=x+(i==0?39:15+(i-1)*24), by=y+(i==0?2:22); boolean pressed=org.lwjgl.glfw.GLFW.glfwGetKey(org.lwjgl.glfw.GLFW.glfwGetCurrentContext(),codes[i])==1; g.fill(bx,by,bx+22,by+18,pressed?ORANGE:0xFF35302C); g.text(mc.font,names[i],bx+8,by+5,WHITE,false); } return; }
+        if(k.equals("keystrokes")) { int[] codes={26,4,22,7}; String[] names={"W","A","S","D"}; for(int i=0;i<4;i++){ int bx=x+(i==0?39:15+(i-1)*24), by=y+(i==0?2:22); boolean pressed=CilliInput.key(codes[i]); g.fill(bx,by,bx+22,by+18,pressed?ORANGE:0xFF35302C); g.text(mc.font,names[i],bx+8,by+5,WHITE,false); } return; }
         g.text(mc.font,label,x+6,y+4,tint(k),true);
     }
 }

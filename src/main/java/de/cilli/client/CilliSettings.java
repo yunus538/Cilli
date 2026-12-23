@@ -3,7 +3,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 final class CilliSettings extends Screen {
     private final Screen parent;
     private boolean editor=false, held=false;
@@ -14,8 +13,8 @@ final class CilliSettings extends Screen {
     private boolean hit(int mx,int my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
     private void text(GuiGraphicsExtractor g,String s,int x,int y,int c){g.text(Minecraft.getInstance().font,s,x,y,c,false);}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-        long window=GLFW.glfwGetCurrentContext();
-        boolean down=window!=0 && GLFW.glfwGetMouseButton(window,GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
+        CilliInput.refresh();
+        boolean down=CilliInput.mouse(1);
         boolean click=down&&!held; held=down;
         int orange=0xFFFF922B, white=0xFFF5F5F5;
         if(editor){

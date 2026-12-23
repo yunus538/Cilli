@@ -5,7 +5,6 @@ base { archivesName = 'cilli-client' }
 repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' } }
 dependencies {
  minecraft 'com.mojang:minecraft:26.3'
- compileOnly 'org.lwjgl:lwjgl-glfw:3.3.6'
  implementation 'net.fabricmc:fabric-loader:0.19.5'
  implementation 'net.fabricmc.fabric-api:fabric-api:0.170.0+26.3'
 }
